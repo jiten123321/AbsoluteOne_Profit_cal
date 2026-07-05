@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AbsoluteOne — Profit at Scale</title>
+</head>
+<body style="margin:0;">
+<style>
+  :root{
+    --paper:#FBFAF8; --card:#FFFFFF; --ink:#0F0E0C; --muted:#6B6B6B;
+    --line:#E8E5DF; --emerald:#0E8174; --emerald-dark:#0A5D52; --emerald-soft:#E6F2EE;
+    --amber:#A8741C; --amber-soft:#F5EEDF;
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  .wrap{background:var(--paper);color:var(--ink);font-family:var(--sans);
+    line-height:1.5;padding:34px 20px 60px;font-size:15px;-webkit-font-smoothing:antialiased;}
+  .inner{max-width:940px;margin:0 auto;}
+  .eyebrow{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--emerald-dark);display:inline-flex;align-items:center;gap:8px;}
+  .eyebrow::before{content:"";width:16px;height:1.5px;background:var(--emerald-dark);display:inline-block;}
+  h1{font-family:var(--serif);font-weight:600;font-size:clamp(28px,5vw,40px);letter-spacing:-.02em;
+    line-height:1.05;margin:12px 0 8px;text-wrap:balance;}
+  .lede{color:var(--muted);font-size:15.5px;margin:0;max-width:60ch;}
+  .lede b{color:var(--ink);font-weight:600;}
+  .panel{background:var(--card);border:1px solid var(--line);padding:22px;margin-top:22px;}
+  .label{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--muted);}
+  .driver{display:flex;flex-direction:column;gap:6px;}
+  .driver .row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  .bignum{font-family:var(--serif);font-size:clamp(30px,5vw,44px);font-weight:600;letter-spacing:-.02em;
+    line-height:1;font-variant-numeric:tabular-nums;}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:3px;background:var(--line);
+    margin:16px 0 4px;cursor:pointer;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;
+    background:var(--ink);border:none;cursor:pointer;}
+  input[type=range]::-moz-range-thumb{width:20px;height:20px;background:var(--ink);border:none;border-radius:0;cursor:pointer;}
+  .ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--muted);}
+  .hero{background:var(--ink);color:#fff;padding:26px 24px;margin-top:22px;display:flex;
+    align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;}
+  .hero .cap{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.08em;
+    text-transform:uppercase;color:#8FD4C8;}
+  .hero .fig{font-family:var(--serif);font-size:clamp(38px,8vw,66px);font-weight:600;letter-spacing:-.03em;
+    line-height:.95;color:#fff;margin-top:6px;font-variant-numeric:tabular-nums;}
+  .hero .fig.neg{color:#E9A38A;}
+  .hero .side{text-align:right;font-size:13px;color:rgba(255,255,255,.72);}
+  .hero .side .m{font-family:var(--serif);font-size:22px;color:#fff;font-variant-numeric:tabular-nums;}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px;}
+  .kpi{background:var(--card);border:1px solid var(--line);padding:15px 16px;}
+  .kpi .v{font-family:var(--serif);font-size:24px;font-weight:600;letter-spacing:-.01em;margin-top:7px;
+    font-variant-numeric:tabular-nums;}
+  .kpi .s{font-size:11.5px;color:var(--muted);margin-top:3px;}
+  @media(max-width:640px){.kpis{grid-template-columns:repeat(2,1fr);}}
+  .pnl{margin-top:8px;}
+  .pnl h3,.assum h3,.scn h3,.unit h3{font-family:var(--serif);font-size:19px;font-weight:600;margin:0 0 3px;}
+  .pnl .note,.assum .note{font-size:12.5px;color:var(--muted);margin:0 0 16px;}
+  .prow{display:grid;grid-template-columns:150px 1fr 120px;align-items:center;gap:14px;padding:7px 0;
+    border-top:1px solid var(--line);}
+  .prow:first-of-type{border-top:none;}
+  .prow .n{font-size:13.5px;font-weight:600;}
+  .prow .n small{display:block;font-weight:400;color:var(--muted);font-size:11px;}
+  .track{height:14px;background:transparent;position:relative;}
+  .fill{height:100%;transition:width .28s cubic-bezier(.2,.7,.2,1);}
+  .fill.rev{background:var(--ink);}
+  .fill.cost{background:var(--amber);}
+  .fill.gross{background:var(--emerald);}
+  .fill.net{background:var(--emerald-dark);}
+  .fill.netneg{background:#C6553A;}
+  .prow .amt{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;}
+  .prow.total{border-top:2px solid var(--ink);}
+  .prow.total .n{font-weight:700;}
+  .cost .amt,.prow.costrow .amt{color:var(--amber);}
+  @media(max-width:640px){.prow{grid-template-columns:110px 1fr 84px;gap:8px;}.prow .amt{font-size:11.5px;}}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:4px;}
+  @media(max-width:680px){.grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:440px){.grid{grid-template-columns:1fr;}}
+  .field label{display:block;font-size:12px;color:var(--ink);font-weight:600;margin-bottom:5px;}
+  .field .hint{font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.35;}
+  .inp{display:flex;align-items:center;border:1px solid var(--line);background:#fff;}
+  .inp span{font-family:var(--mono);font-size:12px;color:var(--muted);padding:0 8px;}
+  .inp input{border:none;outline:none;width:100%;padding:9px 8px;font-size:14px;font-family:var(--mono);
+    background:transparent;color:var(--ink);font-variant-numeric:tabular-nums;}
+  .inp:focus-within{border-color:var(--ink);}
+  .scn table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;}
+  .scn th,.scn td{text-align:right;padding:11px 10px;border-top:1px solid var(--line);font-size:14px;}
+  .scn th:first-child,.scn td:first-child{text-align:left;}
+  .scn thead th{border-top:none;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.05em;
+    text-transform:uppercase;color:var(--muted);}
+  .scn tbody td:first-child{font-weight:600;font-size:13px;}
+  .scn tr.hl td{color:var(--emerald-dark);font-weight:700;}
+  .scn td.figs{font-family:var(--mono);font-size:13px;}
+  .unit{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);margin-top:8px;}
+  .unit .u{padding:16px 18px;border-left:1px solid var(--line);}
+  .unit .u:first-child{border-left:none;}
+  .unit .u .v{font-family:var(--serif);font-size:26px;font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums;}
+  .unit .u .s{font-size:11.5px;color:var(--muted);margin-top:3px;}
+  @media(max-width:560px){.unit{grid-template-columns:1fr;}.unit .u{border-left:none;border-top:1px solid var(--line);}.unit .u:first-child{border-top:none;}}
+  .foot{margin-top:26px;font-size:12px;color:var(--muted);line-height:1.6;border-top:1px solid var(--line);padding-top:16px;}
+  .foot b{color:var(--ink);}
+  h2.sec{font-family:var(--serif);font-size:19px;font-weight:600;margin:0 0 3px;}
+  @media (prefers-reduced-motion:reduce){.fill{transition:none;}}
+</style>
+<div class="wrap">
+  <div class="inner">
+    <span class="eyebrow">Hypothetical model</span>
+    <h1>What AbsoluteOne earns once it scales.</h1>
+    <p class="lede">A subscription P&amp;L built on your <b>real numbers</b>: list prices (Pro $19, Pro+ $29, Agency $39/seat) and real AI token costs (Opus $5/$25, Sonnet $3/$15 per Mtok). Drag the scale, then flex any assumption. Nothing here is a promise, it's a map of the economics.</p>
+    <div class="panel driver">
+      <div class="row">
+        <span class="label">Paying customers</span>
+        <span class="bignum" id="paidOut">10,000</span>
+      </div>
+      <input id="scale" type="range" min="0" max="1000" value="667" />
+      <div class="ticks"><span>100</span><span>1,000</span><span>10,000</span><span>100,000</span></div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:6px;" id="signupNote"></div>
+    </div>
+    <div class="hero">
+      <div>
+        <div class="cap">Operating profit / year</div>
+        <div class="fig" id="annualNet">$0</div>
+      </div>
+      <div class="side">
+        <div>per month</div>
+        <div class="m" id="monthlyNet">$0</div>
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span class="label">MRR</span><div class="v" id="mrr">$0</div><div class="s" id="arr">$0 ARR</div></div>
+      <div class="kpi"><span class="label">Gross margin</span><div class="v" id="gm">0%</div><div class="s">after AI + infra + fees</div></div>
+      <div class="kpi"><span class="label">Operating margin</span><div class="v" id="om">0%</div><div class="s">after fixed costs</div></div>
+      <div class="kpi"><span class="label">Profit / customer</span><div class="v" id="ppc">$0</div><div class="s">per month, contribution</div></div>
+    </div>
+    <div class="panel pnl">
+      <h3>Monthly P&amp;L, at this scale</h3>
+      <p class="note">Revenue less what it costs to serve it. Bars are scaled to monthly revenue.</p>
+      <div id="waterfall"></div>
+    </div>
+    <div class="panel assum">
+      <h3>Assumptions</h3>
+      <p class="note">Grounded defaults, edit any of them and every figure above updates.</p>
+      <div class="grid">
+        <div class="field"><label>Blended ARPU / mo</label><div class="inp"><span>$</span><input id="arpu" type="number" value="24" step="1" min="0"></div><div class="hint">Mix of Pro/Pro+/Agency; most land on Pro.</div></div>
+        <div class="field"><label>AI cost / customer / mo</label><div class="inp"><span>$</span><input id="ai" type="number" value="3" step="0.25" min="0"></div><div class="hint">Real token cost at moderate usage.</div></div>
+        <div class="field"><label>Infra / customer / mo</label><div class="inp"><span>$</span><input id="infra" type="number" value="0.40" step="0.05" min="0"></div><div class="hint">Vercel + Supabase, amortized.</div></div>
+        <div class="field"><label>Payment fees</label><div class="inp"><input id="fee" type="number" value="4.5" step="0.1" min="0"><span>%</span></div><div class="hint">Stripe ~2.9% + $0.30 / charge.</div></div>
+        <div class="field"><label>Fixed costs / mo</label><div class="inp"><span>$</span><input id="fixed" type="number" value="2000" step="500" min="0"></div><div class="hint">Tools + team. Raise as you hire.</div></div>
+        <div class="field"><label>Free &#8594; paid conversion</label><div class="inp"><input id="conv" type="number" value="4" step="0.5" min="0.1"><span>%</span></div><div class="hint">Implies your total signup base.</div></div>
+        <div class="field"><label>Monthly churn</label><div class="inp"><input id="churn" type="number" value="4" step="0.5" min="0.1"><span>%</span></div><div class="hint">Drives lifetime value below.</div></div>
+        <div class="field"><label>Cost to acquire (CAC)</label><div class="inp"><span>$</span><input id="cac" type="number" value="40" step="5" min="0"></div><div class="hint">Ad / referral cost per paying customer.</div></div>
+      </div>
+    </div>
+    <h2 class="sec" style="margin-top:26px;">Per-customer economics</h2>
+    <div class="unit">
+      <div class="u"><span class="label">Contribution / mo</span><div class="v" id="contrib">$0</div><div class="s">ARPU minus variable cost</div></div>
+      <div class="u"><span class="label">Lifetime value</span><div class="v" id="ltv">$0</div><div class="s" id="ltvMonths">at current churn</div></div>
+      <div class="u"><span class="label">Gross margin / customer</span><div class="v" id="cgm">0%</div><div class="s">the SaaS-y part</div></div>
+    </div>
+    <h2 class="sec" style="margin-top:26px;">Acquisition &amp; break-even</h2>
+    <div class="unit">
+      <div class="u"><span class="label">LTV : CAC</span><div class="v" id="ltvcac">0&#215;</div><div class="s">healthy at 3&#215; or better</div></div>
+      <div class="u"><span class="label">CAC payback</span><div class="v" id="payback">0 mo</div><div class="s">to recoup acquisition</div></div>
+      <div class="u"><span class="label">Break-even</span><div class="v" id="becust">0</div><div class="s">paying customers to profit</div></div>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);line-height:1.65;margin-top:14px;" id="beNote"></p>
+    <div class="panel scn">
+      <h3>Three scales, side by side</h3>
+      <p class="note">Same assumptions, applied at three paying-customer counts.</p>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Metric</th><th id="s0h">1,000</th><th id="s1h">10,000</th><th id="s2h">50,000</th></tr></thead>
+          <tbody id="scnBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <p class="foot">
+      <b>This is a model, not a forecast.</b> It shows unit economics, not demand: hitting any column means actually acquiring and retaining that many paying customers, which is the hard part. Costs are grounded (real prices, real token rates); acquisition cost, refunds, taxes, and salaries beyond the fixed-cost line are not modelled. Treat it as the ceiling the economics allow, then subtract the messiness of the real world.
+    </p>
+  </div>
+</div>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const money=(n)=>{const s=n<0?'-':'';const a=Math.abs(n);
+    if(a>=1e6)return s+'$'+(a/1e6).toFixed(a>=1e7?1:2)+'M';
+    if(a>=1e3)return s+'$'+(a/1e3).toFixed(a>=1e4?0:1)+'K';
+    return s+'$'+Math.round(a).toLocaleString();};
+  const exact=(n)=>(n<0?'-$':'$')+Math.round(Math.abs(n)).toLocaleString();
+  const pct=(n)=>(Math.round(n*10)/10)+'%';
+  function paidFromSlider(v){
+    const raw=Math.pow(10, 2 + 3*(v/1000));
+    const mag=Math.pow(10,Math.floor(Math.log10(raw)));
+    const f=raw/mag; let nf= f<1.5?1:f<3.5?2:f<7.5?5:10;
+    return Math.round(nf*mag);
+  }
+  function assume(){
+    return {
+      arpu:+$('arpu').value||0, ai:+$('ai').value||0, infra:+$('infra').value||0,
+      fee:(+$('fee').value||0)/100, fixed:+$('fixed').value||0,
+      conv:(+$('conv').value||0.1)/100, churn:(+$('churn').value||0.1)/100,
+      cac:+$('cac').value||0,
+    };
+  }
+  function model(paid,a){
+    const mrr=paid*a.arpu;
+    const aiCost=paid*a.ai;
+    const infraCost=paid*a.infra;
+    const fees=mrr*a.fee;
+    const gross=mrr-aiCost-infraCost-fees;
+    const net=gross-a.fixed;
+    const varCostPer=a.ai+a.infra+a.arpu*a.fee;
+    const contrib=a.arpu-varCostPer;
+    const ltv=a.churn>0?contrib/a.churn:0;
+    const ltvCac=a.cac>0?ltv/a.cac:Infinity;
+    const payback=contrib>0?a.cac/contrib:Infinity;
+    const beCustomers=contrib>0?Math.ceil(a.fixed/contrib):Infinity;
+    return {mrr,aiCost,infraCost,fees,gross,net,contrib,ltv,ltvCac,payback,beCustomers,
+      gm:mrr>0?gross/mrr*100:0, om:mrr>0?net/mrr*100:0,
+      cgm:a.arpu>0?contrib/a.arpu*100:0, signups:a.conv>0?paid/a.conv:0,
+      months:a.churn>0?1/a.churn:0};
+  }
+  function bars(m){
+    const rev=m.mrr||1;
+    const rows=[
+      {n:'Revenue',sub:'subscriptions',amt:m.mrr,w:100,cls:'rev'},
+      {n:'AI cost',sub:'tokens',amt:-m.aiCost,w:m.aiCost/rev*100,cls:'cost',neg:1},
+      {n:'Infra',sub:'hosting + DB',amt:-m.infraCost,w:m.infraCost/rev*100,cls:'cost',neg:1},
+      {n:'Payment fees',sub:'processing',amt:-m.fees,w:m.fees/rev*100,cls:'cost',neg:1},
+      {n:'Gross profit',sub:'contribution',amt:m.gross,w:Math.max(0,m.gross/rev*100),cls:'gross',total:1},
+      {n:'Fixed costs',sub:'team + tools',amt:-$('fixed').value*1,w:($('fixed').value*1)/rev*100,cls:'cost',neg:1},
+      {n:'Operating profit',sub:'what you keep',amt:m.net,w:Math.max(0,Math.abs(m.net)/rev*100),cls:m.net<0?'netneg':'net',total:1},
+    ];
+    $('waterfall').innerHTML=rows.map(r=>`
+      <div class="prow ${r.total?'total':''} ${r.neg?'costrow':''}">
+        <div class="n">${r.n}<small>${r.sub}</small></div>
+        <div class="track"><div class="fill ${r.cls}" style="width:${Math.min(100,r.w).toFixed(1)}%"></div></div>
+        <div class="amt" style="${r.cls==='net'?'color:var(--emerald-dark)':r.cls==='gross'?'color:var(--emerald)':r.cls==='netneg'?'color:#C6553A':''}">${r.neg?'\u2212'+money(Math.abs(r.amt)):money(r.amt)}</div>
+      </div>`).join('');
+  }
+  const SCN=[1000,10000,50000];
+  function scenarios(a){
+    $('s0h').textContent=SCN[0].toLocaleString();
+    $('s1h').textContent=SCN[1].toLocaleString();
+    $('s2h').textContent=SCN[2].toLocaleString();
+    const rows=[
+      ['MRR', m=>money(m.mrr)],
+      ['ARR', m=>money(m.mrr*12)],
+      ['Gross margin', m=>pct(m.gm)],
+      ['Annual operating profit', m=>exact(m.net*12), true],
+    ];
+    const ms=SCN.map(p=>model(p,a));
+    $('scnBody').innerHTML=rows.map(([label,fn,hl])=>`
+      <tr class="${hl?'hl':''}"><td>${label}</td>${ms.map(m=>`<td class="figs">${fn(m)}</td>`).join('')}</tr>`).join('');
+  }
+  function render(){
+    const a=assume();
+    const paid=paidFromSlider(+$('scale').value);
+    $('paidOut').textContent=paid.toLocaleString();
+    const m=model(paid,a);
+    $('signupNote').innerHTML='That implies a base of about <b style="color:var(--ink)">'+Math.round(m.signups).toLocaleString()+'</b> total signups at '+pct(a.conv*100)+' free&#8594;paid conversion.';
+    $('annualNet').textContent=exact(m.net*12);
+    $('annualNet').className='fig'+(m.net<0?' neg':'');
+    $('monthlyNet').textContent=exact(m.net);
+    $('mrr').textContent=money(m.mrr);
+    $('arr').textContent=money(m.mrr*12)+' ARR';
+    $('gm').textContent=pct(m.gm);
+    $('om').textContent=pct(m.om);
+    $('ppc').textContent='$'+m.contrib.toFixed(2);
+    $('contrib').textContent='$'+m.contrib.toFixed(2);
+    $('ltv').textContent=exact(m.ltv);
+    $('ltvMonths').textContent='~'+Math.round(m.months)+' mo average life';
+    $('cgm').textContent=pct(m.cgm);
+    const good='var(--emerald-dark)',warn='var(--amber)',bad='#C6553A';
+    $('ltvcac').textContent=isFinite(m.ltvCac)?(Math.round(m.ltvCac*10)/10)+'\u00D7':'\u221E';
+    $('ltvcac').style.color=m.ltvCac>=3?good:m.ltvCac>=1?warn:bad;
+    const pbTxt=!isFinite(m.payback)?'never':m.payback<1?'<1 mo':(Math.round(m.payback*10)/10)+' mo';
+    $('payback').textContent=pbTxt;
+    $('payback').style.color=m.payback<=12?good:m.payback<=18?warn:bad;
+    $('becust').textContent=isFinite(m.beCustomers)?m.beCustomers.toLocaleString():'never';
+    const above=paid-m.beCustomers;
+    const safety=isFinite(above)?(above>=0
+      ?'<b style="color:'+good+'">'+Math.round(above).toLocaleString()+' above</b>'
+      :'<b style="color:'+bad+'">'+Math.round(-above).toLocaleString()+' below</b>'):'\u2014';
+    $('beNote').innerHTML='At <b>'+exact(a.cac)+'</b> CAC, each customer pays back in <b>'
+      +(!isFinite(m.payback)?'\u2014':m.payback<1?'under a month':(Math.round(m.payback*10)/10)+' months')
+      +'</b> and returns <b>'+(isFinite(m.ltvCac)?(Math.round(m.ltvCac*10)/10)+'\u00D7':'\u221E')
+      +'</b> over their lifetime. You clear your <b>'+exact(a.fixed)+'/mo</b> fixed costs at about <b>'
+      +(isFinite(m.beCustomers)?m.beCustomers.toLocaleString():'\u2014')+'</b> paying customers, so at '
+      +paid.toLocaleString()+' you sit '+safety+' operating break-even.';
+    bars(m);
+    scenarios(a);
+  }
+  ['scale','arpu','ai','infra','fee','fixed','conv','churn','cac'].forEach(id=>{
+    $(id).addEventListener('input',render);
+  });
+  render();
+})();
+</script>
+</body>
+</html>
